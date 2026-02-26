@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Runway · Drag Edition (аудио)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #0b0b0f;
+            background-image: radial-gradient(circle at 30% 10%, rgba(255, 20, 147, 0.08) 0%, transparent 30%),
+                              radial-gradient(circle at 80% 70%, rgba(138, 43, 226, 0.08) 0%, transparent 35%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            color: #f0eef7;
+            line-height: 1.5;
+        }
+
+        /* главный контейнер — подиумная платформа */
+        .runway-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(15, 15, 25, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            border-radius: 2.5rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 192, 203, 0.2) inset;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 3rem;
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, #ff69b4, #bf7fbf, #6a5acd, #ff69b4) 1;
+            padding-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 3.2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff, #f0b0ff, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 15px #ff69b480;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #c0b0d0;
+            max-width: 800px;
+            border-left: 4px solid #ff69b4;
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .accent-badge {
+            background: rgba(255, 105, 180, 0.15);
+            border: 1px solid #ff69b4;
+            border-radius: 60px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #ffc0cb;
+            align-self: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0 1.5rem;
+            border-bottom: 1px dashed #3f3f5f;
+            padding-bottom: 0.8rem;
+        }
+
+        .nav-tab {
+            font-size: 1.4rem;
+            font-weight: 500;
+            background: none;
+            border: none;
+            color: #a89fbf;
+            cursor: pointer;
+            padding: 0.3rem 0;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 0 8px #ff69b4;
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #ff69b4, #bf7fbf);
+            border-radius: 3px;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1rem;
+            margin: 2rem 0 2.5rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background: rgba(30, 25, 40, 0.8);
+            border: 1px solid #4a3f5a;
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #ccb8e0;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #ff69b4;
+            border-color: #ffb6c1;
+            color: #0b0b0f;
+            box-shadow: 0 0 15px #ff69b4;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 320px;
+            perspective: 1500px;
+            cursor: pointer;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: left;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 28px;
+            box-shadow: 0 15px 25px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .flip-card.flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front, .flip-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 28px;
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            background: rgba(25, 22, 35, 0.95);
+            border: 1px solid rgba(255, 105, 180, 0.4);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 20px rgba(191, 127, 191, 0.2);
+        }
+
+        .flip-front {
+            background: linear-gradient(145deg, #1c1728, #150f1f);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .flip-front h3 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(120deg, #ffe6f0, #d6b0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .flip-front .strategy-badge {
+            background: rgba(255, 105, 180, 0.3);
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.85rem;
+            color: #ffb6c1;
+            border: 1px solid #ff69b480;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            gap: 0.6rem;
+        }
+
+        .flip-back .eng-term {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #ffb3d9;
+            border-bottom: 1px dashed #ff69b4;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .speaker-btn {
+            background: none;
+            border: 2px solid #ff69b4;
+            border-radius: 50%;
+            width: 2.2rem;
+            height: 2.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #ffb6c1;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: auto;
+            box-shadow: 0 0 8px #ff69b480;
+        }
+
+        .speaker-btn:hover {
+            background: #ff69b4;
+            color: #0b0b0f;
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .definition {
+            font-size: 0.95rem;
+            color: #d3c0e5;
+            line-height: 1.4;
+        }
+
+        .translation-block {
+            margin-top: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 0.8rem;
+        }
+
+        .fan-tt {
+            color: #b0b0d0;
+            font-size: 0.9rem;
+        }
+
+        .own-tt {
+            color: #ffc0cb;
+            font-weight: 500;
+        }
+
+        .strategy-info {
+            margin-top: auto;
+            font-size: 0.85rem;
+            color: #bFA0E0;
+            background: rgba(255,105,180,0.1);
+            border-radius: 14px;
+            padding: 0.4rem 1rem;
+            text-align: center;
+            border: 1px solid #4a3f70;
+        }
+
+        .trainer-section {
+            background: rgba(20, 15, 28, 0.7);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid #bf7fbf40;
+            margin: 2rem 0;
+        }
+
+        .question-box {
+            background: #1f1a2b;
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: inset 0 0 0 1px #3f2f4f, 0 10px 20px rgba(0,0,0,0.6);
+        }
+
+        .eng-sentence {
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #f0d0ff;
+            margin-bottom: 1.2rem;
+            line-height: 1.3;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sentence-speaker {
+            background: #3f2f5f;
+            border: 2px solid #bf7fbf;
+            border-radius: 40px;
+            padding: 0.5rem 1.2rem;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .sentence-speaker:hover {
+            background: #bf7fbf;
+            color: black;
+        }
+
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .option {
+            background: #282236;
+            border: 1px solid #5f4b70;
+            border-radius: 60px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            color: #e0d0f0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .option:hover {
+            background: #3f3152;
+            border-color: #ff69b4;
+        }
+
+        .option.selected {
+            background: #ff69b4;
+            border-color: #fff;
+            color: #0f0f1f;
+            font-weight: 500;
+            box-shadow: 0 0 20px #ff69b4;
+        }
+
+        .feedback {
+            font-size: 1.2rem;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            background: #1e192b;
+            border: 1px solid #7f5f9f;
+            margin-top: 1.5rem;
+        }
+
+        .feedback.correct {
+            background: #1f3a2f;
+            border-color: #2effb0;
+            color: #c0ffdb;
+        }
+
+        .feedback.incorrect {
+            background: #3a1f2f;
+            border-color: #ff6b8b;
+            color: #ffc0cb;
+        }
+
+        .next-btn {
+            background: transparent;
+            border: 2px solid #bf7fbf;
+            border-radius: 60px;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.2rem;
+            color: #bf9fdf;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .next-btn:hover {
+            background: #bf7fbf;
+            color: #0b0b0f;
+            box-shadow: 0 0 20px #bf7fbf;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #8f7f9f;
+            border-top: 1px dashed #3f2f5f;
+            padding-top: 2rem;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1f1b2a; }
+        ::-webkit-scrollbar-thumb { background: #bf7fbf; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="runway-container">
+    <div class="header">
+        <div class="accent-badge">DIPLOMA PROJECT · SHEGAY MILENA · KALIZHANOVA ANNA · EM TATYANA · СИНТЕЗ РЕЧИ</div>
+        <h1>
+            <span>🎤 TRANSLATION RUNWAY</span>
+            <span style="font-size: 2rem; color: #ffb6c1;">: DRAG EDITION</span>
+        </h1>
+        <div class="subtitle">
+            Освоение дрэг-вокабуляра и стратегий перевода. 🔊 Нажми на динамик, чтобы услышать термин или фразу.
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" id="tabCards">👠 КАРТОЧКИ ТЕРМИНОВ</button>
+        <button class="nav-tab" id="tabTrainer">💄 ТРЕНАЖЁР ПЕРЕВОДА</button>
+    </div>
+
+    <div id="cardsSection">
+        <div class="filter-row" id="filterRow">
+            <button class="filter-btn active" data-strategy="all">ВСЕ</button>
+            <button class="filter-btn" data-strategy="Транскрибирование">Транскрибирование</button>
+            <button class="filter-btn" data-strategy="Калькирование">Калькирование</button>
+            <button class="filter-btn" data-strategy="Компенсация">Компенсация</button>
+            <button class="filter-btn" data-strategy="Эвфемизация">Эвфемизация</button>
+            <button class="filter-btn" data-strategy="Экспликация">Экспликация</button>
+            <button class="filter-btn" data-strategy="Дословный перевод">Дословный</button>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+    </div>
+
+    <div id="trainerSection" style="display: none;">
+        <div class="trainer-section">
+            <div class="question-box" id="trainerBox"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 · синтез речи (Web Speech API) · термины из Appendix A · для академических целей
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- БАЗА ТЕРМИНОВ ----------
+        const terms = [
+            { eng: "Banjee", def: "Rough, streetwise style", fan: "Уличная, гетто-энергия", own: "Банджи", strategy: "Транскрибирование" },
+            { eng: "Beat one's face", def: "To apply makeup flawlessly", fan: "Наносить макияж", own: "Нарисовать лицо", strategy: "Калькирование" },
+            { eng: "Body-ody-ody", def: "Celebrating a shapely body", fan: "Фигурка", own: "Тело-дело", strategy: "Компенсация" },
+            { eng: "Booger", def: "Queen with messy presentation", fan: "Уродка", own: "Страшненькая", strategy: "Эвфемизация" },
+            { eng: "Bottom queen", def: "The worst queen in the episode", fan: "Худший (игрок)", own: "На дне", strategy: "Компенсация" },
+            { eng: "Camp", def: "Exaggerated theatrical style", fan: "Кэмп", own: "Кэмп", strategy: "Транскрибирование" },
+            { eng: "Carrying", def: "Over-the-top behavior", fan: "Тащить", own: "Тащить", strategy: "Дословный перевод" },
+            { eng: "Clocked", def: "Being noticed or exposed", fan: "Спалили", own: "Раскусили", strategy: "Компенсация" },
+            { eng: "Condragulation", def: "Drag + congratulations", fan: "Поздраглять", own: "Поздраглять", strategy: "Калькирование" },
+            { eng: "Dip", def: "Dramatic drop at the end of performance", fan: "Дип", own: "Дип", strategy: "Транслитерация" },
+            { eng: "Drag", def: "Performative exaggerated gender expression", fan: "Драг", own: "Дрэг", strategy: "Транскрибирование" },
+            { eng: "Face", def: "Makeup / overall visual presentation", fan: "Макияж", own: "Макияж", strategy: "Генерализация" },
+            { eng: "Fishy", def: "Extremely feminine / passable (now neg.)", fan: "Женственный до естественности", own: "Девка", strategy: "Компенсация" },
+            { eng: "Hairography", def: "Choreography made with hair", fan: "Причёскография", own: "Волоступление", strategy: "Компенсация" },
+            { eng: "Hunty", def: "Honey + cunt", fan: "Дорогуша", own: "Милочка", strategy: "Компенсация" },
+            { eng: "Kiki", def: "Fun gossip-filled hangout", fan: "Кики", own: "Кики", strategy: "Транслитерация" },
+            { eng: "Lip-sync assassin", def: "Queen known for demolishing lip-sync", fan: "Фонограммная убийца", own: "Убийца на подпевке", strategy: "Калькирование" },
+            { eng: "Realness", def: "Ability to convincingly portray an archetype", fan: "Правдоподобность", own: "Правдоподобность", strategy: "Калькирование" },
+            { eng: "Sashay away", def: "Elimination phrase", fan: "Ты нас покидаешь", own: "Крошка, вон к выходу дорожка", strategy: "Компенсация" },
+            { eng: "Shade", def: "Subtle, clever insult", fan: "Язвительность", own: "Тень", strategy: "Дословный перевод" },
+            { eng: "To serve cunt", def: "Bold compliment (Charisma, Uniqueness...)", fan: "Выносить женской энергией", own: "Подать себя во всей красе", strategy: "Экспликация" },
+            { eng: "Untucked", def: "Behind-the-scenes drama", fan: "В раздевалке", own: "Закулисная драма", strategy: "Экспликация" },
+        ];
+
+        // Тренировочные вопросы
+        const trainerQuestions = [
+            { sentence: "She absolutely **served** that look on the runway!", options: ["Она обеспечила тот образ", "Она подала этот образ (сыграла) безупречно", "Она подала себя во всей красе", "Орать как"], correct: 2, feedback: "Верно! 'Serve' в дрэг-контексте — яркая самопрезентация. 'Подать себя во всей красе' передаёт экспрессию." },
+            { sentence: "The reading challenge was full of **shade** between the queens.", options: ["чтение в тени", "язвительные подколы / тень", "чтение вслух", "оскорбления"], correct: 1, feedback: "Отлично! 'Shade' — тонкая язвительность; 'тень' как калька и 'язвительность' работают." },
+            { sentence: "If you can't lip-sync, you might have to **sashay away**.", options: ["уйти в закат", "ты нас покидаешь", "крошка, вон к выходу дорожка", "прощай"], correct: 2, feedback: "'Sashay away' — ритуал elimination. Вариант с 'крошка' сохраняет ироничную нежность оригинала." },
+        ];
+
+        // ----- SPEECH SYNTHESIS -----
+        function speak(text, lang = 'en-US') {
+            if (!window.speechSynthesis) {
+                alert("Ваш браузер не поддерживает синтез речи.");
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = 0.9;  // немного медленнее для ясности
+            utterance.pitch = 1.1;
+            window.speechSynthesis.cancel(); // остановить предыдущее
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ----- СОСТОЯНИЯ -----
+        let currentFilter = 'all';
+        let currentQuestionIndex = 0;
+        let selectedOption = null;
+
+        // ----- РЕНДЕР КАРТОЧЕК -----
+        function renderCards() {
+            const grid = document.getElementById('cardGrid');
+            if (!grid) return;
+            const filtered = currentFilter === 'all' ? terms : terms.filter(t => t.strategy.includes(currentFilter));
+            grid.innerHTML = filtered.map(t => {
+                // безопасно экранируем для атрибута onclick (eng может содержать кавычки)
+                const escapedEng = t.eng.replace(/'/g, "\\'");
+                return `
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-inner">
+                        <div class="flip-front">
+                            <h3>${t.eng}</h3>
+                            <span class="strategy-badge">${t.strategy}</span>
+                        </div>
+                        <div class="flip-back" onclick="event.stopPropagation()"> <!-- чтобы клик по динамику не вызывал переворот -->
+                            <div class="eng-term">
+                                ${t.eng}
+                                <button class="speaker-btn" title="Произнести" onclick="event.stopPropagation(); speak('${escapedEng}')">🔊</button>
+                            </div>
+                            <div class="definition">${t.def}</div>
+                            <div class="translation-block">
+                                <div class="fan-tt">🧑‍🎤 фан-перевод: ${t.fan}</div>
+                                <div class="own-tt">👑 авторский: ${t.own}</div>
+                            </div>
+                            <div class="strategy-info">стратегия: ${t.strategy}</div>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // ----- РЕНДЕР ТРЕНАЖЁРА -----
+        function renderTrainer() {
+            const box = document.getElementById('trainerBox');
+            if (!box) return;
+            const q = trainerQuestions[currentQuestionIndex];
+            // очистим прошлый выбор
+            selectedOption = null;
+
+            const optionsHtml = q.options.map((opt, idx) => `
+                <div class="option" data-opt-index="${idx}">${opt}</div>
+            `).join('');
+
+            // экранируем предложение для кнопки озвучки (удалим markdown **)
+            const plainSentence = q.sentence.replace(/\*\*/g, '');
+            box.innerHTML = `
+                <div class="eng-sentence">
+                    <span>${q.sentence}</span>
+                    <button class="sentence-speaker" onclick="speak('${plainSentence.replace(/'/g, "\\'")}')">🔊 произнести фразу</button>
+                </div>
+                <div class="options-area" id="optionsArea">${optionsHtml}</div>
+                <div class="feedback" id="trainerFeedback"></div>
+                <button class="next-btn" id="nextTrainerBtn" ${currentQuestionIndex === trainerQuestions.length-1 ? 'style="display:none;"' : ''}>⟹ следующий выход</button>
+            `;
+
+            // обработчики на опции
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedOption = parseInt(opt.dataset.optIndex);
+                    // автоматическая проверка при клике
+                    const correct = q.correct;
+                    const feedbackDiv = document.getElementById('trainerFeedback');
+                    if (selectedOption === correct) {
+                        feedbackDiv.innerText = '✅ ' + q.feedback;
+                        feedbackDiv.className = 'feedback correct';
+                    } else {
+                        feedbackDiv.innerText = '❌ Не совсем. Попробуй другую стратегию.';
+                        feedbackDiv.className = 'feedback incorrect';
+                    }
+                });
+            });
+
+            const nextBtn = document.getElementById('nextTrainerBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    currentQuestionIndex = (currentQuestionIndex + 1) % trainerQuestions.length;
+                    renderTrainer();
+                });
+            }
+        }
+
+        // ---- ГЛОБАЛЬНАЯ ФУНКЦИЯ SPEAK (для доступа из onclick) ----
+        window.speak = speak;
+
+        // ---- ТАБЫ ----
+        document.getElementById('tabCards').addEventListener('click', () => {
+            document.getElementById('cardsSection').style.display = 'block';
+            document.getElementById('trainerSection').style.display = 'none';
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tabCards').classList.add('active');
+        });
+
+        document.getElementById('tabTrainer').addEventListener('click', () => {
+            document.getElementById('cardsSection').style.display = 'none';
+            document.getElementById('trainerSection').style.display = 'block';
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tabTrainer').classList.add('active');
+            renderTrainer();
+        });
+
+        // ---- ФИЛЬТР ----
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.strategy;
+                renderCards();
+            });
+        });
+
+        // ---- ИНИЦИАЛИЗАЦИЯ ----
+        renderCards();
+
+        // ---- ПРЕДОТВРАЩЕНИЕ ВСПЛЫТИЯ КЛИКОВ ПО КАРТОЧКАМ (динамик) ----
+        // (уже добавлен event.stopPropagation в кнопке и на flip-back)
+    })();
+</script>
+<!-- фикс для прекращения всплытия при клике на динамик -->
+<script>
+    // дополнительная защита: если клик по кнопке speaker — не переворачиваем карточку
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.speaker-btn')) {
+            e.stopPropagation(); // уже в атрибуте onclick, но продублируем
+            // переворот не происходит, так как stopPropagation
+        }
+        // разрешаем переворот только при клике на свободную область flip-card
+        if (e.target.closest('.flip-card') && !e.target.closest('.speaker-btn') && !e.target.closest('.option')) {
+            // переворот уже обрабатывается inline onclick на карточке, ничего не делаем
+        }
+    });
+</script>
+</body>
+</html>
